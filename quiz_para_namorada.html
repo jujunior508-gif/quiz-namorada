@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#241536">
+<title>Um quiz pra você 💜</title>
+<style>
+:root{--bg:#120d1c;--panel:#21172e;--panel2:#2d2040;--pink:#f3a6d5;--lilac:#c9a7ff;--text:#fff8ff;--muted:#c8b9d1;--line:#49345d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#45234f 0,transparent 34%),radial-gradient(circle at 100% 80%,#32204b 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:22px}
+.wrap{max-width:720px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{font-size:13px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px}
+.card{background:linear-gradient(145deg,rgba(45,32,64,.96),rgba(31,22,44,.96));border:1px solid var(--line);border-radius:26px;padding:clamp(22px,5vw,40px);box-shadow:0 22px 70px #0005}
+.heart{font-size:34px;margin-bottom:12px}h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0 0 12px;letter-spacing:-.04em}p{color:var(--muted);line-height:1.6}.intro{font-size:16px;margin:0 0 26px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:13px 18px;font-weight:700;transition:.18s}button:hover{transform:translateY(-1px)}.primary{background:linear-gradient(110deg,var(--pink),var(--lilac));color:#25152e}.secondary{background:#39294b;color:var(--text);border:1px solid var(--line)}.quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.progressrow{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:10px}.track{height:7px;background:#49345d;border-radius:20px;overflow:hidden;margin-bottom:28px}.fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--lilac));width:0;transition:width .25s}
+.q{font-size:clamp(21px,4vw,28px);font-weight:750;line-height:1.25;margin:0 0 20px}.answers{display:grid;gap:11px}.answer{background:#30223f;border:1px solid #503a64;color:var(--text);text-align:left;padding:16px;border-radius:16px;font-weight:550}.answer.selected{border-color:var(--pink);background:#4a2c50;box-shadow:0 0 0 2px #f3a6d533}
+.small{font-size:12px;color:var(--muted)}.field{display:grid;gap:7px;margin:15px 0}.field label{font-size:13px;color:var(--muted);font-weight:650}.field input,.field textarea{width:100%;border:1px solid var(--line);background:#160f20;color:var(--text);padding:12px 13px;border-radius:12px;font:inherit}.field textarea{min-height:68px;resize:vertical}.editq{padding:16px;border:1px solid var(--line);border-radius:17px;margin:16px 0;background:#1a1225}.editq h3{margin:0 0 8px;font-size:15px;color:var(--pink)}.optionsgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.hidden{display:none!important}.center{text-align:center}.bigheart{font-size:54px;margin:4px 0 12px}.footer{text-align:center;color:#8f7e9b;font-size:12px;margin:22px 0 8px}
+@media(max-width:520px){body{padding:14px}.optionsgrid{grid-template-columns:1fr}.top{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">✦ um momento especial</div><div class="pill" id="modePill">feito com carinho 💜</div></div>
+  <main class="card" id="app"></main>
+  <div class="footer">feito especialmente pra você ✦</div>
+</div>
+<script>
+const defaults={
+ title:"Um quiz pra você 💜",
+ intro:"Responda essas 10 perguntinhas. Algumas são fáceis… outras quero ver se você acerta! ✨",
+ finish:"Obrigado por responder! Você é muito especial pra mim. 💜",
+ questions:[
+  ["Qual seria nosso programa perfeito juntos?",["Assistir um filme juntinhos","Sair pra comer alguma coisa","Passear sem rumo","Ficar conversando por horas"]],
+  ["Quem costuma fazer mais brincadeiras?",["Eu","Você","Os dois igualmente","Depende do dia 😂"]],
+  ["Qual momento combina mais com a gente?",["Uma conversa longa","Uma risada do nada","Um passeio inesperado","Um dia tranquilo juntos"]],
+  ["Se a gente pudesse viajar agora, pra onde iria?",["Praia","Lugar com frio e montanhas","Uma cidade bem movimentada","Qualquer lugar, desde que juntos"]],
+  ["Qual dessas coisas mais parece comigo?",["Falar pelos cotovelos","Fazer piada de tudo","Ser mais quietinho","Ser todo distraído"]],
+  ["O que não pode faltar num encontro?",["Comida boa","Música","Muitas risadas","Uma surpresa"]],
+  ["Quem demora mais pra escolher alguma coisa?",["Eu","Você","Os dois","A gente decide no par ou ímpar"]],
+  ["Qual seria nosso desafio em dupla?",["Cozinhar algo novo","Montar um quebra-cabeça","Jogar um jogo","Fazer uma viagem sem roteiro"]],
+  ["Que tipo de lembrança você guardaria?",["Uma foto espontânea","Um bilhetinho","Um presente simples","Um momento engraçado"]],
+  ["Pra terminar: o que deixa um dia melhor?",["Uma mensagem sua","Uma boa conversa","Dar risada juntos","Saber que está tudo bem"]]
+ ]
+};
+let data=loadData(), answers=Array(data.questions.length).fill(null), index=0;
+function loadData(){try{let raw=location.hash.slice(1);if(raw){let obj=JSON.parse(decodeURIComponent(escape(atob(raw))));if(obj.questions?.length===10)return obj}}catch(e){}try{let saved=localStorage.getItem("quiz-love-edit");if(saved){let obj=JSON.parse(saved);if(obj.questions?.length===10)return obj}}catch(e){}return structuredClone(defaults)}
+function save(){localStorage.setItem("quiz-love-edit",JSON.stringify(data))}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderHome(){document.getElementById("modePill").textContent="feito com carinho 💜";document.getElementById("app").innerHTML=`<div class="heart">💌</div><h1>${safe(data.title)}</h1><p class="intro">${safe(data.intro)}</p><p>São 10 perguntinhas, escolha uma resposta em cada uma e veja a mensagem no final.</p><div class="actions"><button class="primary" onclick="startQuiz()">Começar o quiz ✨</button><button class="quiet" onclick="renderEditor()">Editar perguntas ⚙️</button></div><p class="small">Dica: quem criou pode editar as perguntas e depois gerar um link pra compartilhar.</p>`}
+function startQuiz(){answers=Array(10).fill(null);index=0;renderQuestion()}
+function renderQuestion(){let q=data.questions[index];document.getElementById("app").innerHTML=`<div class="progressrow"><span>Pergunta ${index+1} de 10</span><span>${Math.round((index)/10*100)}%</span></div><div class="track"><div class="fill" style="width:${index/10*100}%"></div></div><div class="q">${safe(q[0])}</div><div class="answers">${q[1].map((a,i)=>`<button class="answer ${answers[index]===i?'selected':''}" onclick="choose(${i})">${String.fromCharCode(65+i)}. &nbsp;${safe(a)}</button>`).join("")}</div><div class="actions"><button class="secondary" onclick="back()" ${index===0?'disabled':''}>Voltar</button><button class="primary" onclick="next()" ${answers[index]===null?'disabled':''}>${index===9?'Finalizar 💜':'Próxima →'}</button></div>`}
+function choose(i){answers[index]=i;renderQuestion()}
+function back(){if(index>0){index--;renderQuestion()}}
+function next(){if(answers[index]===null)return;if(index<9){index++;renderQuestion()}else renderFinish()}
+function renderFinish(){document.getElementById("app").innerHTML=`<div class="center"><div class="bigheart">💜</div><h1>Você chegou ao final!</h1><p>${safe(data.finish)}</p><div class="actions" style="justify-content:center"><button class="primary" onclick="showAnswers()">Ver minhas respostas</button></div></div>`}
+function showAnswers(){document.getElementById("app").innerHTML=`<h1>Suas respostas ✨</h1>${data.questions.map((q,i)=>`<p><b>${i+1}. ${safe(q[0])}</b><br>${safe(q[1][answers[i]])}</p>`).join("")}<div class="actions"><button class="primary" onclick="renderHome()">Voltar ao início</button></div>`}
+function renderEditor(){document.getElementById("modePill").textContent="modo de edição";let qhtml=data.questions.map((q,i)=>`<section class="editq"><h3>Pergunta ${i+1}</h3><div class="field"><label>Texto da pergunta</label><textarea id="q${i}">${safe(q[0])}</textarea></div><div class="optionsgrid">${q[1].map((a,j)=>`<div class="field"><label>Resposta ${String.fromCharCode(65+j)}</label><input id="q${i}a${j}" value="${safe(a)}"></div>`).join("")}</div></section>`).join("");document.getElementById("app").innerHTML=`<h1>Personalize seu quiz ✍️</h1><p>Altere o título, a introdução, as 10 perguntas e as quatro alternativas de cada uma.</p><div class="field"><label>Título</label><input id="title" value="${safe(data.title)}"></div><div class="field"><label>Mensagem de abertura</label><textarea id="intro">${safe(data.intro)}</textarea></div>${qhtml}<div class="field"><label>Mensagem final</label><textarea id="finish">${safe(data.finish)}</textarea></div><div class="actions"><button class="primary" onclick="saveEditor()">Salvar alterações</button><button class="secondary" onclick="shareLink()">Gerar link pra enviar 🔗</button><button class="quiet" onclick="renderHome()">Prévia / início</button></div><p class="small" id="shareInfo">As alterações ficam salvas neste navegador. Gere um link depois de editar para compartilhar a versão atualizada.</p>`}
+function saveEditor(){data.title=document.getElementById("title").value;data.intro=document.getElementById("intro").value;data.finish=document.getElementById("finish").value;data.questions=data.questions.map((q,i)=>[document.getElementById("q"+i).value, q[1].map((a,j)=>document.getElementById("q"+i+"a"+j).value)]);save();renderEditor();document.getElementById("shareInfo").textContent="Alterações salvas neste navegador! Gere o link para compartilhar."}
+function shareLink(){saveEditor();let payload=btoa(unescape(encodeURIComponent(JSON.stringify(data))));let url=location.href.split("#")[0]+"#"+payload;navigator.clipboard.writeText(url).then(()=>{document.getElementById("shareInfo").textContent="Link copiado! Envie para ela. 💜"}).catch(()=>{document.getElementById("shareInfo").textContent="Copie este link da barra do navegador: "+url})}
+renderHome();
+</script>
+</body>
+</html>
